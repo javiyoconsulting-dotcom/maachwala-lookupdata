@@ -85,6 +85,22 @@ gcloud run deploy lookupdata \
   --set-secrets PGPASSWORD=lookupdata-db-password:latest
 ```
 
+To build a Docker image in Google Cloud and deploy it with Cloud Build:
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+
+gcloud artifacts repositories create lookupdata \
+  --repository-format=docker \
+  --location=asia-south1
+
+printf 'your-supabase-password' | gcloud secrets create lookupdata-db-password --data-file=-
+
+git clone https://github.com/javiyoconsulting-dotcom/maachwala-lookupdata.git
+cd maachwala-lookupdata
+gcloud builds submit --region=asia-south1 --config=cloudbuild.yaml
+```
+
 ## Caching
 
 Lookup responses are cached in memory for `LOOKUP_CACHE_TTL_SECONDS`.

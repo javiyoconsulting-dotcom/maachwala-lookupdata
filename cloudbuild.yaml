@@ -1,0 +1,33 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/lookupdata/lookupdata:$COMMIT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/lookupdata/lookupdata:$COMMIT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - lookupdata
+      - --image
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/lookupdata/lookupdata:$COMMIT_SHA
+      - --region
+      - asia-south1
+      - --platform
+      - managed
+      - --allow-unauthenticated
+      - --set-env-vars
+      - PGHOST=aws-1-ap-south-1.pooler.supabase.com,PGPORT=6543,PGDATABASE=postgres,PGUSER=postgres.ofqhwumptcehlzialsjg,PGSSLMODE=require,LOOKUP_CACHE_TTL_SECONDS=3600
+      - --set-secrets
+      - PGPASSWORD=lookupdata-db-password:latest
+
+images:
+  - asia-south1-docker.pkg.dev/$PROJECT_ID/lookupdata/lookupdata:$COMMIT_SHA
