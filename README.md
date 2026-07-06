@@ -5,7 +5,7 @@ Node.js microservice for lookup data from PostgreSQL.
 ## Endpoints
 
 ```http
-GET /lookup/busiensstype
+GET /lookup/businesstype
 ```
 
 ```http
@@ -109,7 +109,7 @@ The default is `3600` seconds.
 Force a refresh from the database:
 
 ```http
-GET /lookup/busiensstype?refresh=true
+GET /lookup/businesstype?refresh=true
 GET /lookup/businessregion?refresh=true
 ```
 

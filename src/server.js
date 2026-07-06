@@ -52,7 +52,7 @@ async function getCachedLookup(cacheKey, query, forceRefresh = false) {
   return value;
 }
 
-app.get("/lookup/busiensstype", async (req, res, next) => {
+app.get("/lookup/businesstype", async (req, res, next) => {
   try {
     const data = await getCachedLookup(
       "businesstype",
