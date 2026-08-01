@@ -4,7 +4,7 @@ const server = app.listen(0, async () => {
   const { port } = server.address();
 
   try {
-    const endpoints = ["/lookup/businesstype", "/lookup/businessregion"];
+    const endpoints = ["/lookup/businesstype", "/lookup/businessregion", "/lookup/getproducts"];
 
     for (const endpoint of endpoints) {
       const response = await fetch(`http://127.0.0.1:${port}${endpoint}`);

@@ -33,6 +33,14 @@ function mapLookupRows(rows) {
   }));
 }
 
+function mapProductRows(rows) {
+  return rows.map((row) => ({
+    productid: row.productid,
+    name: row.name,
+    size: row.size
+  }));
+}
+
 async function getCachedLookup(cacheKey, query, forceRefresh = false) {
   const cached = cache.get(cacheKey);
   const now = Date.now();
@@ -43,6 +51,25 @@ async function getCachedLookup(cacheKey, query, forceRefresh = false) {
 
   const { rows } = await pool.query(query);
   const value = mapLookupRows(rows);
+
+  cache.set(cacheKey, {
+    value,
+    expiresAt: now + cacheTtlMs
+  });
+
+  return value;
+}
+
+async function getCachedRows(cacheKey, query, mapRows, forceRefresh = false) {
+  const cached = cache.get(cacheKey);
+  const now = Date.now();
+
+  if (!forceRefresh && cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  const { rows } = await pool.query(query);
+  const value = mapRows(rows);
 
   cache.set(cacheKey, {
     value,
@@ -71,6 +98,21 @@ app.get("/lookup/businessregion", async (req, res, next) => {
     const data = await getCachedLookup(
       "businessregion",
       'SELECT type AS "number", region AS "description" FROM core.businessregion ORDER BY type',
+      req.query.refresh === "true"
+    );
+
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/lookup/getproducts", async (req, res, next) => {
+  try {
+    const data = await getCachedRows(
+      "products",
+      "SELECT productid, name, size FROM core.fishmaster WHERE active = true ORDER BY productid",
+      mapProductRows,
       req.query.refresh === "true"
     );
 

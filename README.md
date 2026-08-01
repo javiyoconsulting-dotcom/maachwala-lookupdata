@@ -12,6 +12,10 @@ GET /lookup/businesstype
 GET /lookup/businessregion
 ```
 
+```http
+GET /lookup/getproducts
+```
+
 Response:
 
 ```json
@@ -111,6 +115,7 @@ Force a refresh from the database:
 ```http
 GET /lookup/businesstype?refresh=true
 GET /lookup/businessregion?refresh=true
+GET /lookup/getproducts?refresh=true
 ```
 
 ## Database Query
@@ -125,4 +130,9 @@ ORDER BY "number";
 SELECT type AS "number", region AS "description"
 FROM core.businessregion
 ORDER BY type;
+
+SELECT productid, name, size
+FROM core.fishmaster
+WHERE active = true
+ORDER BY productid;
 ```
